@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── NextAuth v5 Required Models ─────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── App Models ───────────────────────────────────────────
+
+model User {
+  id            String        @id @default(cuid())
+  name          String?
+  email         String?       @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  connections   Connection[]
+  queries       QueryHistory[]
+  savedQueries  SavedQuery[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Connection {
+  id           String         @id @default(cuid())
+  name         String
+  host         String
+  port         Int            @default(5432)
+  database     String
+  username     String
+  password     String
+  ssl          Boolean        @default(true)
+  isDefault    Boolean        @default(false)
+  schemaData   Json?          // Caches the introspection layout
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  queries      QueryHistory[]
+  savedQueries SavedQuery[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model QueryHistory {
+  id              String     @id @default(cuid())
+  question        String     @db.Text
+  sql             String     @db.Text
+  explanation     String?    @db.Text
+  results         Json?
+  rowCount        Int?
+  executionTimeMs Int?
+  status          String     @default("success")
+  error           String?    @db.Text
+  chartType       String?
+  connectionId    String
+  connection      Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime   @default(now())
+}
+
+model SavedQuery {
+  id           String     @id @default(cuid())
+  name         String
+  description  String?
+  question     String     @db.Text
+  sql          String     @db.Text
+  connectionId String
+  connection   Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
