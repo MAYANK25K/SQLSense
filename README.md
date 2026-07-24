@@ -13,6 +13,10 @@
 
 > Stop writing SQL by hand. Ask questions naturally, get accurate queries, and see results in seconds.
 
+## 🔴 LIVE TERMINAL
+
+> **[ENTER THE PLATFORM ➔](https://sql-sense-cyan.vercel.app/)**
+
 ## Features
 
 - **Schema-aware AI** — Introspects your actual database (tables, columns, types, keys) before generating any SQL, so queries match your real schema.
