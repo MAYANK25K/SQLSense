@@ -156,7 +156,7 @@ components/
   history/, saved/       # History and saved-query lists
 lib/
   db.js                 # Pool creation, connection testing, schema introspection
-  sqlParser.js           # Safety checks (e.g. enforcing LIMIT)
+  sqlParser.js           # Safety checks (one SELECT only, LIMIT cap)
   prisma.js              # Prisma client singleton
 prisma/
   schema.prisma          # App data model
@@ -166,8 +166,19 @@ prisma/
 ## Security Notes
 
 - User-provided database credentials are only ever used to open short-lived connections (max pool size 3, 5s connection timeout) — never persisted in plaintext logs.
-- Generated SQL is parsed and constrained to enforce a row-limit safety net before execution.
+- Only one `SELECT` (or `WITH ... SELECT`) statement is accepted. Anything else is rejected before it reaches your database.
+- Every query runs inside a `READ ONLY` transaction with a 10-second timeout, so PostgreSQL itself refuses any write, even one hidden inside a `WITH` query.
+- Generated SQL is capped with `LIMIT 100` when it has no limit of its own.
 - All API routes are gated behind an authenticated session.
+
+**Recommended: connect with a read-only database user.** Then even a bug in SQLSense cannot change your data:
+
+```sql
+CREATE USER sqlsense_reader WITH PASSWORD 'choose-a-strong-password';
+GRANT CONNECT ON DATABASE your_database TO sqlsense_reader;
+GRANT USAGE ON SCHEMA public TO sqlsense_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO sqlsense_reader;
+```
 
 ## License
 
