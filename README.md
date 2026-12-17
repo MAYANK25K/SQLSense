@@ -45,6 +45,61 @@
 2. **Ask your question** — Type what you want to know in plain English. No SQL knowledge required.
 3. **Get SQL + results** — Gemini writes the query against your real schema, SQLSense executes it in a read-only transaction, and shows the results as a table or chart.
 
+## Example Prompts
+
+These prompts are written for the **demo store** in [`demo/sample_store.sql`](demo/sample_store.sql): an online shop with `customers`, `products`, `orders` and `order_items`. Load it first (see [Try it with the demo database](#5-optional-try-it-with-the-demo-database)), then ask any of the questions below. On your own database, use your own table names. SQLSense reads your schema, so plain questions work.
+
+The five prompts shown as buttons on the Query page are the first five below.
+
+### Start here
+- Show the 10 most recent orders with customer names
+- What are the top 5 products by revenue?
+- How many orders were placed each month?
+- List customers who have never placed an order
+- What is the average order value by city?
+
+### Simple lookups
+- Show all products in the Books category
+- List the 5 most expensive products
+- Which products are out of stock?
+- How many customers do we have in each city?
+
+### Filters and dates
+- Show customers who signed up in the last 30 days
+- How many orders were placed this month?
+- How many orders are in each status?
+- Show all cancelled orders from Mumbai customers
+
+### Revenue and totals
+- What is the total revenue from delivered orders?
+- What is the total revenue per category?
+- Show each order with its total amount
+- Which city brings in the most revenue?
+
+### Customers and products
+- Who are the top 10 customers by total spending?
+- Which customers have placed more than 3 orders?
+- Which product has been ordered the most times?
+- Show each customer's first and latest order date
+
+### Trends over time
+- Show monthly revenue for the last 6 months
+- How many new customers signed up each month?
+- On which day of the week do we get the most orders?
+- Show the running total of revenue by day
+
+### Advanced
+- Rank products by revenue within each category
+- What share of total revenue does each category bring?
+- Which customers ordered in every one of the last 3 months?
+
+### These are refused, on purpose
+SQLSense only reads. A request to change data is turned into SQL, but it never runs:
+- Delete all cancelled orders
+- Change the price of the Wireless Mouse to 999
+
+> Every read prompt above was checked by running a matching SQL query against the demo store; each returns rows. Gemini may write the SQL a little differently each time, and you can always edit it before you run it. Results are capped at 100 rows.
+
 ## Screenshots
 
 ### Landing page
@@ -143,6 +198,16 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### 5. (Optional) Try it with the demo database
+
+`demo/sample_store.sql` creates a small online store (60 customers, 15 products, about 230 orders) in an **empty** PostgreSQL database, for example a free [Neon](https://neon.tech) or [Supabase](https://supabase.com) project. Load it with a user that can create tables:
+
+```bash
+psql "postgresql://USER:PASSWORD@HOST/DBNAME" -f demo/sample_store.sql
+```
+
+It drops and recreates its four tables, so run it only on a database meant for the demo. Then add the database under **Connections** and try the [example prompts](#example-prompts).
+
 ## Project Structure
 
 ```
@@ -158,6 +223,8 @@ lib/
   db.js                 # Pool creation, connection testing, schema introspection
   sqlParser.js           # Safety checks (one SELECT only, LIMIT cap)
   prisma.js              # Prisma client singleton
+demo/
+  sample_store.sql       # Demo store for the example prompts
 prisma/
   schema.prisma          # App data model
   migrations/             # SQL migrations

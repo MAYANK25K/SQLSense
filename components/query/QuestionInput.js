@@ -3,11 +3,14 @@
 
 import { Sparkles, ArrowRight, Loader2 } from 'lucide-react'
 
+// Written for the demo store in demo/sample_store.sql (customers, products,
+// orders, order_items). More examples are in the README.
 const SUGGESTIONS = [
-  'Show me the 10 most recent orders',
-  'How many users signed up this month?',
+  'Show the 10 most recent orders with customer names',
   'What are the top 5 products by revenue?',
-  'List all customers who have never placed an order',
+  'How many orders were placed each month?',
+  'List customers who have never placed an order',
+  'What is the average order value by city?',
 ]
 
 export default function QuestionInput({ value, onChange, onSubmit, loading, disabled }) {
@@ -29,7 +32,7 @@ export default function QuestionInput({ value, onChange, onSubmit, loading, disa
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKey}
           disabled={disabled || loading}
-          placeholder="Ask anything about your database… e.g. &quot;Show me all users who signed up last week&quot;"
+          placeholder="Ask anything about your database… e.g. &quot;Which products are out of stock?&quot;"
           rows={3}
           className="w-full pl-10 pr-4 pt-3 pb-3 text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent placeholder:text-gray-400 resize-none disabled:opacity-50 disabled:cursor-not-allowed"
         />
